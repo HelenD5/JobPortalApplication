@@ -59,7 +59,13 @@ const Register = () => {
       else if (role === 'RECRUITER') navigate('/recruiter/dashboard');
       else navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please check your inputs.');
+      if (!err.response) {
+        setError('Unable to reach the server. If the backend is waking up, please wait a few seconds and try again.');
+      } else if (err.response?.data?.errors) {
+        setError(Object.values(err.response.data.errors).join(' • '));
+      } else {
+        setError(err.response?.data?.message || 'Registration failed. Please check your inputs.');
+      }
     } finally {
       setLoading(false);
     }

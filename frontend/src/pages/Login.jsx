@@ -28,7 +28,11 @@ const Login = () => {
       else if (role === 'ADMIN') navigate('/admin/dashboard');
       else navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid email or password. Please try again.');
+      if (!err.response) {
+        setError('Unable to reach the server. If the backend is waking up, please wait a few seconds and try again.');
+      } else {
+        setError(err.response?.data?.message || 'Invalid email or password. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

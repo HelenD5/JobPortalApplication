@@ -22,11 +22,26 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${admin.username:admin}")
     private String adminUsername;
 
-    @Value("${admin.email:admin@jobportal.com}")
+    @Value("${admin.email:}")
     private String adminEmail;
 
-    @Value("${admin.password:helanadmin@24}")
+    @Value("${admin.password:}")
     private String adminPassword;
+
+    @Value("${app.seed.demo:false}")
+    private boolean seedDemoData;
+
+    @Value("${app.seed.demo-recruiter-email:}")
+    private String demoRecruiterEmail;
+
+    @Value("${app.seed.demo-recruiter-password:}")
+    private String demoRecruiterPassword;
+
+    @Value("${app.seed.demo-applicant-email:}")
+    private String demoApplicantEmail;
+
+    @Value("${app.seed.demo-applicant-password:}")
+    private String demoApplicantPassword;
 
     public DataInitializer(UserRepository userRepository,
                            CompanyRepository companyRepository,
@@ -40,10 +55,23 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Seed Admin user
+        seedAdminUser();
+
+        if (seedDemoData) {
+            seedDemoCompanyAndRecruiter();
+            seedDemoApplicant();
+        }
+    }
+
+    private void seedAdminUser() {
+        if (isBlank(adminEmail) || isBlank(adminPassword)) {
+            System.out.println(">>> ADMIN_EMAIL or ADMIN_PASSWORD not configured; skipping admin seeding.");
+            return;
+        }
+
         if (userRepository.findByEmail(adminEmail).isEmpty()) {
             User admin = User.builder()
-                    .name(adminUsername)
+                    .name(isBlank(adminUsername) ? "admin" : adminUsername)
                     .email(adminEmail)
                     .password(passwordEncoder.encode(adminPassword))
                     .role(RoleEnum.ADMIN)
@@ -51,9 +79,16 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(admin);
             System.out.println(">>> Admin account seeded successfully: " + adminEmail);
         }
+    }
 
-        // Seed Demo Recruiter & Company if empty
-        if (companyRepository.findByName("TechCorp Solutions").isEmpty()) {
+    private void seedDemoCompanyAndRecruiter() {
+        if (isBlank(demoRecruiterEmail) || isBlank(demoRecruiterPassword)) {
+            System.out.println(">>> DEMO_RECRUITER_EMAIL or DEMO_RECRUITER_PASSWORD not configured; skipping demo recruiter seeding.");
+            return;
+        }
+
+        if (companyRepository.findByName("TechCorp Solutions").isEmpty()
+                && userRepository.findByEmail(demoRecruiterEmail).isEmpty()) {
             Company company = Company.builder()
                     .name("TechCorp Solutions")
                     .email("contact@techcorp.com")
@@ -66,8 +101,8 @@ public class DataInitializer implements CommandLineRunner {
 
             User recruiter = User.builder()
                     .name("Sarah Recruiter")
-                    .email("recruiter@techcorp.com")
-                    .password(passwordEncoder.encode("recruiter123"))
+                    .email(demoRecruiterEmail)
+                    .password(passwordEncoder.encode(demoRecruiterPassword))
                     .role(RoleEnum.RECRUITER)
                     .company(company)
                     .phone("+1 555-0199")
@@ -75,7 +110,6 @@ public class DataInitializer implements CommandLineRunner {
                     .build();
             recruiter = userRepository.save(recruiter);
 
-            // Seed sample jobs
             Job job1 = Job.builder()
                     .company(company)
                     .createdBy(recruiter)
@@ -108,13 +142,19 @@ public class DataInitializer implements CommandLineRunner {
             jobRepository.save(job2);
             System.out.println(">>> Demo company, recruiter, and jobs seeded successfully.");
         }
+    }
 
-        // Seed Demo Applicant if empty
-        if (userRepository.findByEmail("applicant@example.com").isEmpty()) {
+    private void seedDemoApplicant() {
+        if (isBlank(demoApplicantEmail) || isBlank(demoApplicantPassword)) {
+            System.out.println(">>> DEMO_APPLICANT_EMAIL or DEMO_APPLICANT_PASSWORD not configured; skipping demo applicant seeding.");
+            return;
+        }
+
+        if (userRepository.findByEmail(demoApplicantEmail).isEmpty()) {
             User applicant = User.builder()
                     .name("Alex Applicant")
-                    .email("applicant@example.com")
-                    .password(passwordEncoder.encode("applicant123"))
+                    .email(demoApplicantEmail)
+                    .password(passwordEncoder.encode(demoApplicantPassword))
                     .role(RoleEnum.APPLICANT)
                     .phone("+1 555-0122")
                     .location("Austin, TX")
@@ -125,5 +165,9 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(applicant);
             System.out.println(">>> Demo applicant seeded successfully.");
         }
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

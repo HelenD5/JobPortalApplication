@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const baseURL = rawApiUrl.replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: 'https://jobportalapplication-production.up.railway.app/api',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },

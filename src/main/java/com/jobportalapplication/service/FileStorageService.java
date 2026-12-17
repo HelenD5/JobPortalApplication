@@ -2,6 +2,7 @@ package com.jobportalapplication.service;
 
 import com.jobportalapplication.exception.BadRequestException;
 import com.jobportalapplication.exception.ResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -19,8 +20,8 @@ public class FileStorageService {
 
     private final Path fileStorageLocation;
 
-    public FileStorageService() {
-        this.fileStorageLocation = Paths.get("uploads/resumes").toAbsolutePath().normalize();
+    public FileStorageService(@Value("${file.upload-dir:uploads/resumes}") String uploadDir) {
+        this.fileStorageLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.fileStorageLocation);
         } catch (Exception ex) {

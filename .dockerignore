@@ -1,0 +1,8 @@
+target/
+frontend/
+uploads/
+.git/
+.gitignore
+.env
+.env.*
+*.md
